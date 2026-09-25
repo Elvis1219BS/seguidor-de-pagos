@@ -1,0 +1,42 @@
+name: Seguidor de pagos diario
+
+on:
+  schedule:
+    # 02:00 UTC = 21:00 hora de Lima (UTC-5, sin horario de verano)
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: seguidor-de-pagos
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Escribir credenciales de la cuenta de servicio
+        env:
+          GOOGLE_SERVICE_ACCOUNT: ${{ secrets.GOOGLE_SERVICE_ACCOUNT }}
+        run: printf '%s' "$GOOGLE_SERVICE_ACCOUNT" > service_account.json
+
+      - name: Procesar correos y actualizar la hoja
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_PASSWORD: ${{ secrets.GMAIL_PASSWORD }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          GOOGLE_SHEET_NAME: ${{ secrets.GOOGLE_SHEET_NAME }}
+          SEARCH_DAYS: "7"
+        run: python src/main.py
+
+      - if: always()
+        run: rm -f service_account.json
