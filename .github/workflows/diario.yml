@@ -2,8 +2,8 @@ name: Seguidor de pagos diario
 
 on:
   schedule:
-    # 02:00 UTC = 21:00 hora de Lima (UTC-5, sin horario de verano)
-    - cron: "0 2 * * *"
+    # 05:00 UTC = 24:00 hora de Lima (UTC-5, sin horario de verano)
+    - cron: "0 5 * * *"
   workflow_dispatch:
 
 concurrency:
