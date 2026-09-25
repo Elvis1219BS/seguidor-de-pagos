@@ -56,7 +56,7 @@ Si se cambia el formato o el orden de las columnas (`Fecha, Monto, Tipo, Concept
 
 ## Programación diaria
 
-Corre en **GitHub Actions** (`.github/workflows/diario.yml`) en el repositorio privado `git@github.com:Elvis1219BS/seguidor-de-pagos.git`, sin depender de la PC del usuario. El cron es `0 2 * * *` en UTC, que equivale a las 21:00 de Lima (UTC-5). Para cambiar la hora, se edita ese cron (hora de Lima + 5), se hace commit y push. El workflow usa `SEARCH_DAYS=7`; el `.env` local puede tener otro valor.
+Corre en **GitHub Actions** (`.github/workflows/diario.yml`) en el repositorio privado `git@github.com:Elvis1219BS/seguidor-de-pagos.git`, sin depender de la PC del usuario. El cron es `0 5 * * *` en UTC, que equivale a las 00:00 (medianoche) de Lima (UTC-5). Para cambiar la hora, se edita ese cron (hora de Lima + 5), se hace commit y push. El usuario a veces edita desde la web de GitHub: ejecutar `git pull` antes de modificar algo en local. El workflow usa `SEARCH_DAYS=7`; el `.env` local puede tener otro valor.
 
 - Credenciales en *secrets* del repositorio: `GMAIL_USER`, `GMAIL_PASSWORD`, `GOOGLE_SHEET_ID`, `GOOGLE_SHEET_NAME` (`Gastos`) y `GOOGLE_SERVICE_ACCOUNT` (el JSON completo, que el workflow escribe en `service_account.json`).
 - Para ejecutarlo a mano: pestaña Actions → "Seguidor de pagos diario" → Run workflow. `gh` no está instalado en WSL.
