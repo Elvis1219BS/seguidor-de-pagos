@@ -49,6 +49,12 @@
 - [X] Tarea de Windows "Seguidor de Pagos" diaria 21:00 (cambiada desde 09:00) → `wsl.exe ... run.sh` (cron de WSL no sirve: WSL se apaga sin terminal abierta)
 - [X] Prueba desde el Programador de tareas: sin navegador, 0 duplicados
 
+### 3d. 100% automático en la nube (2026-09-24) ✅
+- [X] Cuenta de servicio de Google (no caduca; el token OAuth en modo prueba caducaba a los 7 días)
+- [X] Repositorio privado Elvis1219BS/seguidor-de-pagos + workflow `diario.yml` (21:00 Lima)
+- [X] Secrets cargados; primera ejecución en GitHub OK (0 duplicados)
+- [X] Tarea de Windows eliminada: ya no depende de la PC
+
 ### 4. Desarrollo - Testing
 - [ ] Pruebas unitarias de parsing
 - [ ] Pruebas de conexión Gmail

@@ -44,7 +44,7 @@ EOF
 - **`gmail_client.py`**: IMAP con contraseña de aplicación de Gmail (no OAuth). Busca `FROM notificacionesbcp.com.pe` desde hace `SEARCH_DAYS` días. El parámetro `keywords` no se usa en la búsqueda. **Los correos del BCP son solo `text/html`**: `html_to_text()` los convierte a texto con saltos de línea, y los regex del parser dependen de ese formato.
 - **`payment_parser.py`**: un regex por tipo de correo (`YAPE_RE`, `CARD_RE`) más `DATE_RE` compartido. Las fechas vienen en español (`setiembre`/`septiembre`) con AM/PM (`06:52 PM` → 18:52). Devuelve un dict `{fecha (ISO), monto, tipo, concepto, remitente}` o `None`. Para agregar un nuevo tipo de correo, crear un `parse_x` y encadenarlo en `parse_email`.
 - **`categorizer.py`**: Yape siempre es `Ingreso`. En lo demás gana la primera categoría de `CATEGORIES` (el orden del dict importa) cuyo keyword aparece en concepto+remitente en minúsculas; si ninguno coincide, `Otros`. Los keywords están ajustados a comercios reales del usuario (PVEA, TAMBO, TEMU, PLIN-, etc.).
-- **`sheets_client.py`**: OAuth de escritorio con `credentials.json`; el token se guarda en `token.json` y se refresca solo, así que después de la primera vez no se abre el navegador (en WSL se muestra la URL con `open_browser=False`). La app OAuth está en modo prueba y el correo del usuario está registrado como tester.
+- **`sheets_client.py`**: si existe `service_account.json`, usa la cuenta de servicio (`seguidor-pagos@gestorgastos-509702.iam.gserviceaccount.com`, con permiso de Editor en la hoja). Es el modo principal, tanto en GitHub como en local. El respaldo es OAuth de escritorio con `credentials.json` + `token.json`, pero la app OAuth está en modo prueba y en ese modo el token caduca a los 7 días, así que no sirve para ejecuciones desatendidas.
 
 ### Deduplicación (importante)
 
@@ -56,14 +56,11 @@ Si se cambia el formato o el orden de las columnas (`Fecha, Monto, Tipo, Concept
 
 ## Programación diaria
 
-Corre en WSL2. **No se usa cron** porque WSL se apaga cuando no hay una terminal abierta (`setup_cron.sh` quedó obsoleto para este entorno). Se usa una tarea del Programador de tareas de Windows:
+Corre en **GitHub Actions** (`.github/workflows/diario.yml`) en el repositorio privado `git@github.com:Elvis1219BS/seguidor-de-pagos.git`, sin depender de la PC del usuario. El cron es `0 2 * * *` en UTC, que equivale a las 21:00 de Lima (UTC-5). Para cambiar la hora, se edita ese cron (hora de Lima + 5), se hace commit y push. El workflow usa `SEARCH_DAYS=7`; el `.env` local puede tener otro valor.
 
-```bash
-schtasks.exe /Query /TN "Seguidor de Pagos"     # diaria 21:00 -> wsl.exe -d Ubuntu -u ubuntu -- .../run.sh
-schtasks.exe /Run /TN "Seguidor de Pagos"       # dispararla manualmente
-```
-
-Para cambiar la hora, recrear la tarea con `schtasks.exe /Create /F /SC DAILY /ST HH:MM /TN "Seguidor de Pagos" /TR "wsl.exe -d Ubuntu -u ubuntu -- /home/ubuntu/proyectos/seguidor-de-pagos/run.sh"`. No usar `/Change` desde WSL: pide la contraseña de Windows de forma interactiva y falla.
+- Credenciales en *secrets* del repositorio: `GMAIL_USER`, `GMAIL_PASSWORD`, `GOOGLE_SHEET_ID`, `GOOGLE_SHEET_NAME` (`Gastos`) y `GOOGLE_SERVICE_ACCOUNT` (el JSON completo, que el workflow escribe en `service_account.json`).
+- Para ejecutarlo a mano: pestaña Actions → "Seguidor de pagos diario" → Run workflow. `gh` no está instalado en WSL.
+- Ya no se usan la tarea de Windows (se eliminó) ni `setup_cron.sh`: WSL se apaga sin una terminal abierta, así que cron nunca se ejecutaría. `run.sh` sirve para ejecutarlo en local.
 
 ## Pendiente
 
